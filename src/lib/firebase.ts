@@ -103,3 +103,22 @@ export async function testConnection(): Promise<void> {
   const { error } = await supabase.from('kavora_documents').select('document_id').limit(1);
   if (error) console.warn('Supabase connection check:', error.message);
 }
+
+export function onAuthStateChanged(callback: (user: any) => void) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    Promise.resolve().then(() => callback(session?.user ?? null));
+  });
+  void supabase.auth.getSession().then(({ data: sessionData }) => {
+    callback(sessionData.session?.user ?? null);
+  });
+  return { data: { subscription: data.subscription } };
+}
+export async function signInWithOAuth(args: { provider: 'google'; options?: { redirectTo?: string } }) {
+  const { data, error } = await supabase.auth.signInWithOAuth(args);
+  if (error) throw error;
+  return data;
+}
+export async function signOut() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
