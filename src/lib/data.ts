@@ -12,7 +12,7 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+} from './firebase';
 import { db, handleFirestoreError, OperationType } from './firebase';
 import {
   ADMIN_EMAIL,
