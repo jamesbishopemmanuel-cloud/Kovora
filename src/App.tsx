@@ -158,7 +158,7 @@ export default function App() {
             full_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Creator',
             display_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Creator',
             avatar_url: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
-            role: 'customer'
+            role: authUser.email?.toLowerCase() === 'jamesbishopemmanuel299@gmail.com' ? 'admin' : 'customer'
           }, { onConflict: 'id', ignoreDuplicates: true });
           if (profileError) throw profileError;
           const profile = await ensureUserProfile({
