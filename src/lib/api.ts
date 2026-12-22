@@ -1,4 +1,4 @@
-import { supabase } from './firebase';
+import { supabase } from './supabase-data';
 
 async function getAuthHeaders(): Promise<HeadersInit> {
   const { data, error } = await supabase.auth.getSession();
