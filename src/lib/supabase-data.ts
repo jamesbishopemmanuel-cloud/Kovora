@@ -113,11 +113,6 @@ export function onAuthStateChanged(callback: (user: any) => void) {
   });
   return { data: { subscription: data.subscription } };
 }
-export async function signInWithOAuth(args: { provider: 'google'; options?: { redirectTo?: string } }) {
-  const { data, error } = await supabase.auth.signInWithOAuth(args);
-  if (error) throw error;
-  return data;
-}
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
