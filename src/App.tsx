@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase, onAuthStateChanged, signOut, doc, getDoc } from './lib/supabase-data';
 import {
   Compass,
@@ -284,7 +284,7 @@ export default function App() {
     setShowAuthDialog(true);
   }
 
-  async function handleEmailSignIn(event: React.FormEvent<HTMLFormElement>) {
+  async function handleEmailSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = authEmail.trim().toLowerCase();
     if (!email) return;
