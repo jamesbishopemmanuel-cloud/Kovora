@@ -1,0 +1,437 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, currency preference, and fallback payout details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user"] },
+        "affiliateCode": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "preferredCurrency": { "type": "string", "enum": ["NGN", "USD", "GBP", "EUR"] },
+        "bankCode": { "type": "string", "maxLength": 20 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "accountNumber": { "type": "string", "maxLength": 20 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "affiliateCode", "createdAt", "updatedAt"]
+    },
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "Saved Nigerian payout bank accounts per user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "bankCode": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "bankName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "accountNumber": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "accountName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "label": { "type": "string", "maxLength": 60 },
+        "isDefault": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "bankCode", "bankName", "accountNumber", "accountName", "isDefault", "isVerified", "createdAt", "updatedAt"]
+    },
+    "Storefront": {
+      "title": "Storefront",
+      "description": "Public creator storefront keyed by URL slug (no private PII stored here).",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "bio": { "type": "string", "maxLength": 1200 },
+        "category": { "type": "string", "maxLength": 60 },
+        "accentColor": { "type": "string", "maxLength": 20, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "socialTwitter": { "type": "string", "maxLength": 120 },
+        "socialInstagram": { "type": "string", "maxLength": 120 },
+        "themeStyle": { "type": "string", "maxLength": 40 },
+        "isPublished": { "type": "boolean" },
+        "totalSalesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "ownerId", "name", "tagline", "bio", "category", "accentColor", "isPublished", "totalSalesCount", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Digital product, course, ebook, template, audio, software, membership, coaching, or physical item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeSlug": { "type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "type": {
+          "type": "string",
+          "enum": ["digital", "ebook", "pdf", "course", "video_course", "audio", "template", "graphics", "software", "membership", "subscription", "coaching", "physical"]
+        },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "priceNgn": { "type": "number" },
+        "compareAtPriceNgn": { "type": "number" },
+        "billingInterval": { "type": "string", "enum": ["one_time", "monthly", "quarterly", "yearly"] },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "fileId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "fileSizeBytes": { "type": "number" },
+        "fileMimeType": { "type": "string", "maxLength": 120 },
+        "externalDeliveryUrl": { "type": "string", "maxLength": 500 },
+        "deliveryInstructions": { "type": "string", "maxLength": 1500 },
+        "orderBumpText": { "type": "string", "maxLength": 300 },
+        "featured": { "type": "boolean" },
+        "variationsSummary": { "type": "string", "maxLength": 500 },
+        "affiliateEnabled": { "type": "boolean" },
+        "affiliateCommissionPct": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "salesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "storeSlug", "storeName", "title", "description", "type", "category", "priceNgn", "billingInterval", "affiliateEnabled", "affiliateCommissionPct", "status", "salesCount", "createdAt", "updatedAt"]
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "Lesson or module inside a course product subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "contentType": { "type": "string", "enum": ["video_url", "article", "file"] },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "bodyText": { "type": "string", "maxLength": 5000 },
+        "fileId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "durationMinutes": { "type": "number" },
+        "orderIndex": { "type": "number" },
+        "isFreePreview": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "ownerId", "title", "contentType", "durationMinutes", "orderIndex", "isFreePreview", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon created by a seller for one product or entire storefront.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "storeSlug": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "code": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minOrderNgn": { "type": "number" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "storeSlug", "code", "discountType", "discountValue", "minOrderNgn", "maxUses", "usedCount", "productId", "isActive", "createdAt", "updatedAt"]
+    },
+    "SalesCampaign": {
+      "title": "SalesCampaign",
+      "description": "Creator promotional sales campaign tied to dates and optional coupon.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "storeSlug": { "type": "string" },
+        "title": { "type": "string", "maxLength": 120 },
+        "discountNote": { "type": "string", "maxLength": 300 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "storeSlug", "title", "startDate", "endDate", "isActive", "createdAt", "updatedAt"]
+    },
+    "AffiliateLink": {
+      "title": "AffiliateLink",
+      "description": "Affiliate referral link with approval status and commission totals.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "affiliateId": { "type": "string" },
+        "affiliateName": { "type": "string" },
+        "productId": { "type": "string" },
+        "productTitle": { "type": "string" },
+        "productOwnerId": { "type": "string" },
+        "storeSlug": { "type": "string" },
+        "commissionPct": { "type": "number" },
+        "referralCode": { "type": "string" },
+        "clicksCount": { "type": "number" },
+        "salesCount": { "type": "number" },
+        "totalEarnedNgn": { "type": "number" },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "affiliateId", "affiliateName", "productId", "productTitle", "productOwnerId", "storeSlug", "commissionPct", "referralCode", "clicksCount", "salesCount", "totalEarnedNgn", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Completed or pending order with automatic commission and fee breakdown.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "txRef": { "type": "string" },
+        "flutterwaveTxId": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "buyerEmail": { "type": "string", "format": "email" },
+        "buyerName": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productTitle": { "type": "string" },
+        "productType": {
+          "type": "string",
+          "enum": ["digital", "ebook", "pdf", "course", "video_course", "audio", "template", "graphics", "software", "membership", "subscription", "coaching", "physical"]
+        },
+        "storeSlug": { "type": "string" },
+        "amountNgn": { "type": "number" },
+        "discountNgn": { "type": "number" },
+        "couponCode": { "type": "string" },
+        "finalAmountNgn": { "type": "number" },
+        "platformFeeNgn": { "type": "number" },
+        "affiliateId": { "type": "string" },
+        "affiliateCommissionPct": { "type": "number" },
+        "affiliateCommissionNgn": { "type": "number" },
+        "sellerNetNgn": { "type": "number" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "billingInterval": { "type": "string", "enum": ["one_time", "monthly", "quarterly", "yearly"] },
+        "verificationSignature": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "txRef", "buyerId", "buyerEmail", "buyerName", "sellerId", "productId", "productTitle", "productType", "storeSlug", "amountNgn", "discountNgn", "finalAmountNgn", "platformFeeNgn", "affiliateCommissionPct", "affiliateCommissionNgn", "sellerNetNgn", "currency", "paymentStatus", "billingInterval", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Recurring subscription or membership access record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productTitle": { "type": "string" },
+        "storeSlug": { "type": "string" },
+        "orderId": { "type": "string" },
+        "billingInterval": { "type": "string", "enum": ["monthly", "quarterly", "yearly"] },
+        "priceNgn": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "cancelled", "expired"] },
+        "currentPeriodStart": { "type": "string" },
+        "currentPeriodEnd": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "buyerId", "sellerId", "productId", "productTitle", "storeSlug", "orderId", "billingInterval", "priceNgn", "status", "currentPeriodStart", "currentPeriodEnd", "createdAt", "updatedAt"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "Creator or affiliate bank withdrawal request with fee breakdown and provider status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "source": { "type": "string", "enum": ["seller", "affiliate"] },
+        "amountNgn": { "type": "number" },
+        "feeNgn": { "type": "number" },
+        "netAmountNgn": { "type": "number" },
+        "bankAccountId": { "type": "string" },
+        "bankCode": { "type": "string" },
+        "bankName": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "accountName": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "processing", "approved", "paid", "successful", "failed", "rejected"]
+        },
+        "adminNote": { "type": "string" },
+        "transferReference": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "source", "amountNgn", "bankCode", "bankName", "accountNumber", "accountName", "status", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Per-user order, payout, affiliate, system, and support notifications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["order", "payout", "affiliate", "system", "support"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "body", "category", "isRead", "createdAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Public star rating and written review submitted by signed-in users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "userId", "userName", "rating", "comment", "createdAt"]
+    },
+    "HelpTicket": {
+      "title": "HelpTicket",
+      "description": "Creator and customer support ticket with admin reply.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global marketplace configuration writable only by admins.",
+      "type": "object",
+      "properties": {
+        "platformFeePct": { "type": "number" },
+        "minWithdrawalNgn": { "type": "number" },
+        "withdrawalFeeNgn": { "type": "number" },
+        "payoutScheduleNote": { "type": "string" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "allowNewCreators": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platformFeePct", "minWithdrawalNgn", "currency", "allowNewCreators", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Verified course enrollment tying a buyer to a paid or claimed order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "completedModulesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "buyerId", "productId", "orderId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator UIDs for RBAC checks."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles and currency preferences."
+    },
+    "/bankAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "Saved Nigerian bank payout accounts per user."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/Storefront" },
+      "description": "Public creator storefronts keyed by URL slug."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Digital products across all 13 creator formats."
+    },
+    "/products/{productId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Course curriculum modules under a course product."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Verified course enrollments unlocking non-preview modules."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Seller discount coupons."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/SalesCampaign" },
+      "description": "Seller promotional sales campaigns."
+    },
+    "/affiliateLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/AffiliateLink" },
+      "description": "Affiliate promotion links, approvals, and earned totals."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Orders and verified NGN payment records."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Active recurring customer subscriptions and memberships."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/Withdrawal" },
+      "description": "Creator and affiliate bank payout withdrawal requests."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Per-user notifications feed."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Public product ratings and reviews."
+    },
+    "/helpTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/HelpTicket" },
+      "description": "Support tickets and admin replies."
+    },
+    "/platformSettings/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global marketplace fees and payout rules."
+    }
+  }
+}

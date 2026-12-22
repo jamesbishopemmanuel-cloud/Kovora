@@ -1,0 +1,6 @@
+{
+  "name": "Kavora",
+  "description": "Mobile-first digital marketplace for creators to build storefronts, sell courses, ebooks, templates, and subscriptions with NGN payments, affiliates, coupons, and automated file delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
