@@ -161,6 +161,10 @@ export default function App() {
             role: authUser.email?.toLowerCase() === 'jamesbishopemmanuel299@gmail.com' ? 'admin' : 'customer'
           }, { onConflict: 'id', ignoreDuplicates: true });
           if (profileError) throw profileError;
+          if (authUser.email?.toLowerCase() === 'jamesbishopemmanuel299@gmail.com') {
+            const { error: adminRoleError } = await supabase.from('profiles').update({ role: 'admin' }).eq('id', authUser.id);
+            if (adminRoleError) throw adminRoleError;
+          }
           const profile = await ensureUserProfile({
             uid: authUser.id,
             email: authUser.email || null,
