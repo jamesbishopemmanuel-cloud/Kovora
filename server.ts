@@ -6,20 +6,17 @@ import dotenv from 'dotenv';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { initializeApp, getApps, getApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
+import { createClient } from '@supabase/supabase-js';
 
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Initialize Firebase Admin ONLY with projectId for IAM-free ID token verification
-const adminApp = getApps().length
-  ? getApp()
-  : initializeApp({ projectId: firebaseConfig.projectId });
-const adminAuth = getAuth(adminApp);
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
+const SUPABASE_PUBLIC_KEY = (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '').trim();
+if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY) throw new Error('Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY.');
+const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
 const PORT = Number(process.env.PORT) || 3000;
 const APP_URL = process.env.APP_URL || `http://localhost:${PORT}`;
@@ -102,12 +99,14 @@ async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction
     return;
   }
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const { data, error } = await supabaseAuth.auth.getUser(token);
+    if (error || !data.user) throw new Error('Invalid Supabase access token.');
+    const decoded = data.user;
     req.user = {
-      uid: decoded.uid,
+      uid: decoded.id,
       email: decoded.email,
-      name: decoded.name,
-      emailVerified: decoded.email_verified,
+      name: decoded.user_metadata?.full_name || decoded.user_metadata?.name,
+      emailVerified: Boolean(decoded.email_confirmed_at),
     };
     next();
   } catch {
