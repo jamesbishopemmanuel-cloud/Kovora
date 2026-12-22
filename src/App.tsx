@@ -186,9 +186,6 @@ export default function App() {
     return () => authListener.subscription.unsubscribe();
   }, [loadCatalog]);
 
-
-  }, [loadCatalog]);
-
   // Handle deep links (?product=, ?store=, ?ref=) and Flutterwave redirect callback
   useEffect(() => {
     if (!authReady) return;
