@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { onAuthStateChanged, signOut } from './lib/supabase-data';
+import { onAuthStateChanged, signOut, doc, getDoc } from './lib/supabase-data';
 import {
   Compass,
   LayoutDashboard,
