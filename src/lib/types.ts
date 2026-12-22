@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore';
+export type Timestamp = string | Date;
 
 export type ProductType =
   | 'digital'
