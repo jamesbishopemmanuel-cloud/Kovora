@@ -12,8 +12,8 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from './firebase';
-import { db, handleFirestoreError, OperationType } from './firebase';
+} from './supabase-data';
+import { db, handleFirestoreError, OperationType } from './supabase-data';
 import {
   ADMIN_EMAIL,
   DEFAULT_MIN_WITHDRAWAL_NGN,
