@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, onAuthStateChanged, signInWithOAuth, signOut, doc, getDoc } from './lib/firebase';
+import { supabase, onAuthStateChanged, signInWithOAuth, signOut, doc, getDoc } from './lib/supabase-data';
 import {
   Compass,
   LayoutDashboard,
@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react';
-import { db, testConnection } from './lib/firebase';
+import { db, testConnection } from './lib/supabase-data';
 import {
   checkIsAdmin,
   ensureUserProfile,
