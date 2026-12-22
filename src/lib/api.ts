@@ -1,10 +1,9 @@
-import { auth } from './firebase';
+import { supabase } from './firebase';
 
 async function getAuthHeaders(): Promise<HeadersInit> {
-  const user = auth.currentUser;
-  if (!user) throw new Error('Please sign in first.');
-  const token = await user.getIdToken();
-  return { Authorization: `Bearer ${token}` };
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session?.access_token) throw new Error('Please sign in first.');
+  return { Authorization: `Bearer ${data.session.access_token}` };
 }
 
 export interface PaymentGatewayStatus {
