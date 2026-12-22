@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { supabase, onAuthStateChanged, signInWithOAuth, signOut, doc, getDoc } from './lib/firebase';
 import {
   Compass,
   LayoutDashboard,
@@ -11,7 +10,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react';
-import { auth, db, googleProvider, testConnection } from './lib/firebase';
+import { db, testConnection } from './lib/firebase';
 import {
   checkIsAdmin,
   ensureUserProfile,
@@ -150,24 +149,29 @@ export default function App() {
       if (fx?.rates) setRates(fx.rates);
     });
 
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      if (fbUser) {
+    const { data: authListener } = onAuthStateChanged(async (authUser) => {
+      if (authUser) {
         try {
+          const { error: profileError } = await supabase.from('profiles').upsert({
+            id: authUser.id,
+            email: authUser.email || '',
+            full_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Creator',
+            display_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Creator',
+            avatar_url: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
+            role: 'customer'
+          }, { onConflict: 'id', ignoreDuplicates: true });
+          if (profileError) throw profileError;
           const profile = await ensureUserProfile({
-            uid: fbUser.uid,
-            email: fbUser.email,
-            displayName: fbUser.displayName,
-            photoURL: fbUser.photoURL,
+            uid: authUser.id,
+            email: authUser.email || null,
+            displayName: authUser.user_metadata?.full_name || authUser.user_metadata?.name || null,
+            photoURL: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
           });
           setUserProfile(profile);
           if (profile.preferredCurrency) setCurrency(profile.preferredCurrency);
-          const adminFlag = await checkIsAdmin(fbUser.uid, fbUser.email);
-          setIsAdmin(adminFlag);
+          setIsAdmin(await checkIsAdmin(authUser.id, authUser.email));
         } catch (err) {
-          setBannerNotice({
-            kind: 'error',
-            text: err instanceof Error ? err.message : 'Unable to load your profile.',
-          });
+          setBannerNotice({ kind: 'error', text: err instanceof Error ? err.message : 'Unable to load your profile.' });
         }
       } else {
         setUserProfile(null);
@@ -175,7 +179,10 @@ export default function App() {
       }
       setAuthReady(true);
     });
-    return unsubscribe;
+    return () => authListener.subscription.unsubscribe();
+  }, [loadCatalog]);
+
+
   }, [loadCatalog]);
 
   // Handle deep links (?product=, ?store=, ?ref=) and Flutterwave redirect callback
@@ -271,7 +278,7 @@ export default function App() {
   async function handleSignIn() {
     setBannerNotice(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
     } catch (err) {
       setBannerNotice({
         kind: 'error',
@@ -281,7 +288,7 @@ export default function App() {
   }
 
   async function handleSignOut() {
-    await signOut(auth);
+    await signOut();
     setRoute('explore');
   }
 
