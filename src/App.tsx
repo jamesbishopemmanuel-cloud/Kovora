@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, onAuthStateChanged, signInWithOAuth, signOut, doc, getDoc } from './lib/supabase-data';
+import { supabase, onAuthStateChanged, signOut, doc, getDoc } from './lib/supabase-data';
 import {
   Compass,
   LayoutDashboard,
@@ -61,6 +61,9 @@ type AppRoute =
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -276,15 +279,35 @@ export default function App() {
     }
   }, [authReady, products, userProfile]);
 
-  async function handleSignIn() {
+  function handleSignIn() {
+    setBannerNotice(null);
+    setShowAuthDialog(true);
+  }
+
+  async function handleEmailSignIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = authEmail.trim().toLowerCase();
+    if (!email) return;
+    setAuthBusy(true);
     setBannerNotice(null);
     try {
-      await signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      setShowAuthDialog(false);
+      setBannerNotice({
+        kind: 'success',
+        text: 'A secure sign-in link has been sent to your email. Open it on this device to access Kavora.',
+      });
     } catch (err) {
       setBannerNotice({
         kind: 'error',
-        text: err instanceof Error ? err.message : 'Sign-in cancelled or failed.',
+        text: err instanceof Error ? err.message : 'Unable to send your sign-in link.',
       });
+    } finally {
+      setAuthBusy(false);
     }
   }
 
@@ -418,6 +441,28 @@ export default function App() {
             </div>
           </div>
         </header>
+
+        {showAuthDialog && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title">
+            <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <h2 id="auth-dialog-title" className="text-xl font-semibold">Sign in to Kavora</h2>
+                  <p className="mt-1 text-sm text-zinc-500">Enter your email and we’ll send you a secure sign-in link.</p>
+                </div>
+                <button type="button" onClick={() => setShowAuthDialog(false)} aria-label="Close sign-in" className="rounded-lg px-2 py-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900">✕</button>
+              </div>
+              <form onSubmit={handleEmailSignIn} className="space-y-4">
+                <label htmlFor="kavora-auth-email" className="block text-sm font-medium">Email address</label>
+                <input id="kavora-auth-email" type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-zinc-700 dark:bg-zinc-900" />
+                <button type="submit" disabled={authBusy || !authEmail.trim()} className="w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-zinc-950">
+                  {authBusy ? 'Sending link…' : 'Email me a sign-in link'}
+                </button>
+                <p className="text-xs leading-5 text-zinc-500">New users can create an account automatically when they open the link. No Google provider setup is required.</p>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Inline Notice Banner */}
         {bannerNotice && (
