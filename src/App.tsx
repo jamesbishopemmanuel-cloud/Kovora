@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { supabase, onAuthStateChanged, signOut, doc, getDoc } from './lib/supabase-data';
+import { onAuthStateChanged, signOut } from './lib/supabase-data';
 import {
   Compass,
   LayoutDashboard,
@@ -157,19 +157,6 @@ export default function App() {
     const { data: authListener } = onAuthStateChanged(async (authUser) => {
       if (authUser) {
         try {
-          const { error: profileError } = await supabase.from('profiles').upsert({
-            id: authUser.id,
-            email: authUser.email || '',
-            full_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Creator',
-            display_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Creator',
-            avatar_url: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
-            role: authUser.email?.toLowerCase() === 'jamesbishopemmanuel299@gmail.com' ? 'admin' : 'customer'
-          }, { onConflict: 'id', ignoreDuplicates: true });
-          if (profileError) throw profileError;
-          if (authUser.email?.toLowerCase() === 'jamesbishopemmanuel299@gmail.com') {
-            const { error: adminRoleError } = await supabase.from('profiles').update({ role: 'admin' }).eq('id', authUser.id);
-            if (adminRoleError) throw adminRoleError;
-          }
           const profile = await ensureUserProfile({
             uid: authUser.id,
             email: authUser.email || null,
@@ -245,10 +232,6 @@ export default function App() {
       (async () => {
         try {
           const orderSnap = await getDoc(doc(db, 'orders', txRefParam));
-          if (!orderSnap.exists()) {
-            throw new Error('Pending order record was not found.');
-          }
-          const order = orderSnap.data() as Order;
           const verified = await verifyFlutterwaveTransaction({
             transactionId: txIdParam,
             txRef: txRefParam,
