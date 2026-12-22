@@ -63,6 +63,8 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [authBusy, setAuthBusy] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -287,24 +289,34 @@ export default function App() {
   async function handleEmailSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = authEmail.trim().toLowerCase();
-    if (!email) return;
+    if (!email || !authPassword) return;
     setAuthBusy(true);
     setBannerNotice(null);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: window.location.origin },
-      });
-      if (error) throw error;
-      setShowAuthDialog(false);
-      setBannerNotice({
-        kind: 'success',
-        text: 'A secure sign-in link has been sent to your email. Open it on this device to access Kavora.',
-      });
+      if (authMode === 'signup') {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password: authPassword,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        setShowAuthDialog(false);
+        setAuthPassword('');
+        setBannerNotice({
+          kind: 'success',
+          text: 'Your account has been created. If email confirmation is enabled, check your inbox to confirm your address before signing in.',
+        });
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password: authPassword });
+        if (error) throw error;
+        setShowAuthDialog(false);
+        setAuthPassword('');
+        setBannerNotice({ kind: 'success', text: 'You are signed in to Kavora.' });
+      }
     } catch (err) {
       setBannerNotice({
         kind: 'error',
-        text: err instanceof Error ? err.message : 'Unable to send your sign-in link.',
+        text: err instanceof Error ? err.message : 'Unable to authenticate with email and password.',
       });
     } finally {
       setAuthBusy(false);
@@ -447,18 +459,29 @@ export default function App() {
             <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
-                  <h2 id="auth-dialog-title" className="text-xl font-semibold">Sign in to Kavora</h2>
-                  <p className="mt-1 text-sm text-zinc-500">Enter your email and we’ll send you a secure sign-in link.</p>
+                  <h2 id="auth-dialog-title" className="text-xl font-semibold">{authMode === 'signin' ? 'Sign in to Kavora' : 'Create your Kavora account'}</h2>
+                  <p className="mt-1 text-sm text-zinc-500">Use your email address and password.</p>
                 </div>
                 <button type="button" onClick={() => setShowAuthDialog(false)} aria-label="Close sign-in" className="rounded-lg px-2 py-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900">✕</button>
               </div>
               <form onSubmit={handleEmailSignIn} className="space-y-4">
-                <label htmlFor="kavora-auth-email" className="block text-sm font-medium">Email address</label>
-                <input id="kavora-auth-email" type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-zinc-700 dark:bg-zinc-900" />
-                <button type="submit" disabled={authBusy || !authEmail.trim()} className="w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-zinc-950">
-                  {authBusy ? 'Sending link…' : 'Email me a sign-in link'}
+                <div>
+                  <label htmlFor="kavora-auth-email" className="mb-1 block text-sm font-medium">Email address</label>
+                  <input id="kavora-auth-email" type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-zinc-700 dark:bg-zinc-900" />
+                </div>
+                <div>
+                  <label htmlFor="kavora-auth-password" className="mb-1 block text-sm font-medium">Password</label>
+                  <input id="kavora-auth-password" type="password" autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 8 characters" className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-zinc-700 dark:bg-zinc-900" />
+                </div>
+                <button type="submit" disabled={authBusy || !authEmail.trim() || authPassword.length < 8} className="w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-zinc-950">
+                  {authBusy ? 'Please wait…' : authMode === 'signin' ? 'Sign in' : 'Create account'}
                 </button>
-                <p className="text-xs leading-5 text-zinc-500">New users can create an account automatically when they open the link. No Google provider setup is required.</p>
+                <p className="text-center text-sm text-zinc-500">
+                  {authMode === 'signin' ? 'New to Kavora?' : 'Already have an account?'}{' '}
+                  <button type="button" onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')} className="font-semibold text-violet-600 hover:underline">
+                    {authMode === 'signin' ? 'Create an account' : 'Sign in'}
+                  </button>
+                </p>
               </form>
             </div>
           </div>
